@@ -29,7 +29,17 @@ on:
         type: boolean
 
 jobs:
+  reject-other-branches:
+    if: ${{ github.ref != 'refs/heads/chore/security-remediation' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report unsupported branch
+        run: |
+          echo "::error::Security Remediation is permitted to run only from chore/security-remediation. Selected ref: $GITHUB_REF"
+          exit 1
+
   invoke-security-remediation:
+    if: ${{ github.ref == 'refs/heads/chore/security-remediation' }}
     uses: sumathi-thirumani/bc-scaffold/.github/workflows/security-vulnerability-remediation.yml@feature/ollama-integration
     permissions:
       contents: write
